@@ -43,7 +43,6 @@ function scoreActivities(votes: PreferenceVote[], activities: Activity[]) {
 
 export function ResultsScreen({ votes, myName, activities, schedule, onUpdateVotes, onRefresh }: ResultsScreenProps) {
   const scored = scoreActivities(votes, activities);
-  const voters = votes.map((v) => v.name);
   const hasVotes = votes.length > 0;
 
   const myVote = votes.find((v) => v.name === myName);

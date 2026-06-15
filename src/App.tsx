@@ -6,7 +6,8 @@ import { ResultsScreen } from "./screens/ResultsScreen";
 import { AdminScreen } from "./screens/AdminScreen";
 import { ACTIVITIES, makeIdea } from "./constants/activities";
 import { storage, voteKey } from "./lib/storage";
-import type { Activity, IdeaPayload, PreferenceLevel, PreferenceVote } from "./types";
+import { generateSchedule } from "./lib/scheduleGenerator";
+import type { Activity, IdeaPayload, PreferenceLevel, PreferenceVote, ScheduleDay } from "./types";
 
 const ADMIN_KEY = "mallorca2026";
 const isAdminRoute =
@@ -24,12 +25,19 @@ export default function App() {
   const [prefs, setPrefs] = useState<Record<string, PreferenceLevel>>({});
   const [customIdeas, setCustomIdeas] = useState<Activity[]>([]);
   const [votes, setVotes] = useState<PreferenceVote[]>([]);
+  const [savedSchedule, setSavedSchedule] = useState<ScheduleDay[] | null>(null);
   const [busy, setBusy] = useState(false);
 
   const allActivities = useMemo(() => [...ACTIVITIES, ...customIdeas], [customIdeas]);
 
+  const schedule = useMemo(
+    () => savedSchedule ?? generateSchedule(votes, allActivities.map((a) => a.id)),
+    [savedSchedule, votes, allActivities]
+  );
+
   useEffect(() => {
     loadIdeas();
+    loadSchedule();
 
     if (hasFirebase) {
       // Real-time votes listener via Firestore onSnapshot
@@ -63,6 +71,16 @@ export default function App() {
       if (raw) { try { const v = JSON.parse(raw) as PreferenceVote; if (v.prefs) out.push(v); } catch { /* skip */ } }
     }
     setVotes(out);
+  }
+
+  async function loadSchedule(): Promise<void> {
+    const raw = await storage.get("schedule:main");
+    if (raw) { try { setSavedSchedule(JSON.parse(raw) as ScheduleDay[]); } catch { /* skip */ } }
+  }
+
+  async function handleSaveSchedule(days: ScheduleDay[]): Promise<void> {
+    setSavedSchedule(days);
+    await storage.set("schedule:main", JSON.stringify(days));
   }
 
   async function loadIdeas(): Promise<void> {
@@ -120,7 +138,9 @@ export default function App() {
       <AdminScreen
         votes={votes}
         activities={allActivities}
+        schedule={schedule}
         onRefresh={loadVotes}
+        onSaveSchedule={handleSaveSchedule}
       />
     );
   }
@@ -159,6 +179,7 @@ export default function App() {
           votes={votes}
           myName={name}
           activities={allActivities}
+          schedule={schedule}
           onUpdateVotes={() => setStep("voting")}
           onRefresh={loadVotes}
         />

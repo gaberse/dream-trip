@@ -2,12 +2,15 @@ import { useState } from "react";
 import { Copy, Check, Users, Mail, BarChart2 } from "lucide-react";
 import { C, FONT } from "../constants/colors";
 import { GROUP_MEMBERS } from "../constants/group";
-import type { Activity, PreferenceLevel, PreferenceVote } from "../types";
+import { WeekSchedule } from "../components/WeekSchedule";
+import type { Activity, PreferenceLevel, PreferenceVote, ScheduleDay } from "../types";
 
 interface AdminScreenProps {
   votes: PreferenceVote[];
   activities: Activity[];
+  schedule: ScheduleDay[];
   onRefresh: () => void;
+  onSaveSchedule: (schedule: ScheduleDay[]) => void;
 }
 
 const SCORE: Record<PreferenceLevel, number> = { love: 3, like: 2, meh: 1 };
@@ -50,7 +53,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-export function AdminScreen({ votes, activities, onRefresh }: AdminScreenProps) {
+export function AdminScreen({ votes, activities, schedule, onRefresh, onSaveSchedule }: AdminScreenProps) {
   const scored = scoreActivities(votes, activities);
   const votedNames = new Set(votes.map((v) => v.name));
   const pending = GROUP_MEMBERS.filter((m) => !votedNames.has(m));
@@ -165,6 +168,17 @@ export function AdminScreen({ votes, activities, onRefresh }: AdminScreenProps) 
             </div>
           </div>
         )}
+
+        {/* Week plan editor */}
+        <div style={{ background: C.white, border: `1px solid ${C.line}`, borderRadius: 18, padding: "16px 18px", marginBottom: 16 }}>
+          <div style={{ fontSize: 12, fontWeight: 800, color: C.sea, textTransform: "uppercase", letterSpacing: 1, marginBottom: 14 }}>🗓️ Week plan</div>
+          <WeekSchedule
+            schedule={schedule}
+            activities={activities}
+            isAdmin
+            onSave={onSaveSchedule}
+          />
+        </div>
 
         {/* Activity ranking */}
         {scored.length > 0 && (

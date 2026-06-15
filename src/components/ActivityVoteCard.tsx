@@ -53,7 +53,7 @@ function InfoSheet({ activity: a, onClose }: { activity: Activity; onClose: () =
 
         <p style={{ fontSize: 14, color: C.muted, fontFamily: FONT, lineHeight: 1.55, margin: "0 0 12px" }}>{a.d.what}</p>
 
-        {([ ["Where", a.d.where], ["When", a.d.when], ["Good for", a.d.good], ["Tip", a.d.tip], ["Sóller food", a.d.food], ["Instagram", a.ig] ] as [string, string | undefined][])
+        {([ ["Where", a.d.where], ["When", a.d.when], ["Good for", a.d.good], ["Tip", a.d.tip], ["Food", a.d.food], ["Instagram", a.ig] ] as [string, string | undefined][])
           .filter(([, v]) => v)
           .map(([label, v]) => (
             <div key={label} style={{ marginBottom: 8, fontSize: 13.5, fontFamily: FONT, lineHeight: 1.45 }}>
@@ -61,6 +61,12 @@ function InfoSheet({ activity: a, onClose }: { activity: Activity; onClose: () =
               <span style={{ color: C.ink }}>{v}</span>
             </div>
           ))}
+
+        {a.d.extra && (
+          <div style={{ marginTop: 10, marginBottom: 8, background: "#F8F5FF", borderRadius: 12, padding: "10px 14px", fontSize: 13.5, fontFamily: FONT, lineHeight: 1.5, color: C.ink, borderLeft: `3px solid ${a.color}` }}>
+            {a.d.extra}
+          </div>
+        )}
 
         {a.d.groups?.map((g) => (
           <div key={g.label} style={{ marginTop: 12, background: C.sand, borderRadius: 12, padding: "10px 14px" }}>

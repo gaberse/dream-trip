@@ -1,13 +1,14 @@
 import { RefreshCw, Edit3, Check, Clock } from "lucide-react";
 import { C, FONT } from "../constants/colors";
-import { FIXED } from "../constants/activities";
 import { GROUP_MEMBERS } from "../constants/group";
-import type { Activity, PreferenceLevel, PreferenceVote } from "../types";
+import { WeekSchedule } from "../components/WeekSchedule";
+import type { Activity, PreferenceLevel, PreferenceVote, ScheduleDay } from "../types";
 
 interface ResultsScreenProps {
   votes: PreferenceVote[];
   myName: string;
   activities: Activity[];
+  schedule: ScheduleDay[];
   onUpdateVotes: () => void;
   onRefresh: () => void;
 }
@@ -40,7 +41,7 @@ function scoreActivities(votes: PreferenceVote[], activities: Activity[]) {
     .sort((a, b) => b.total - a.total);
 }
 
-export function ResultsScreen({ votes, myName, activities, onUpdateVotes, onRefresh }: ResultsScreenProps) {
+export function ResultsScreen({ votes, myName, activities, schedule, onUpdateVotes, onRefresh }: ResultsScreenProps) {
   const scored = scoreActivities(votes, activities);
   const voters = votes.map((v) => v.name);
   const hasVotes = votes.length > 0;
@@ -180,20 +181,14 @@ export function ResultsScreen({ votes, myName, activities, onUpdateVotes, onRefr
           </div>
         )}
 
-        <div style={{ marginTop: 20, background: "#E8F8F2", border: `1px solid #B2E8D4`, borderRadius: 18, padding: "16px 18px" }}>
-          <div style={{ fontSize: 13, fontWeight: 800, color: C.green, marginBottom: 6, fontFamily: FONT }}>🗓️ What's next</div>
-          <p style={{ fontSize: 13.5, lineHeight: 1.55, color: C.ink, margin: 0, fontFamily: FONT }}>
-            Once everyone has voted, Gab will use these results to build the final day-by-day plan for Mallorca and share it in the group chat before we fly. The more picks, the better the plan! ✈️
-          </p>
-          <div style={{ marginTop: 12, display: "flex", flexWrap: "wrap", gap: 6 }}>
-            {FIXED.map((f) => (
-              <div key={f.day} style={{ display: "inline-flex", alignItems: "center", gap: 5, background: C.white, border: `1px solid ${C.line}`, borderRadius: 999, padding: "5px 10px", fontSize: 12, fontFamily: FONT }}>
-                <span>{f.emoji}</span>
-                <b style={{ color: f.color }}>{f.day}</b>
-                <span style={{ color: C.muted }}>{f.label}</span>
-              </div>
-            ))}
+        <div style={{ marginTop: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: C.sea, textTransform: "uppercase", letterSpacing: 1, fontFamily: FONT }}>
+              🗓️ Week plan
+            </div>
+            <span style={{ fontSize: 11, color: C.muted, fontFamily: FONT }}>auto-generated from votes</span>
           </div>
+          <WeekSchedule schedule={schedule} activities={activities} />
         </div>
 
         <button

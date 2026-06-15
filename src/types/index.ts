@@ -5,6 +5,7 @@ export interface ActivityDetail {
   good?: string;
   tip?: string;
   food?: string;
+  extra?: string;
   note?: string;
   invite?: string;
   groups?: Array<{ label: string; items: string[] }>;
@@ -17,7 +18,7 @@ export interface Activity {
   emoji: string;
   title: string;
   color: string;
-  source: ActivitySource;
+  source?: ActivitySource;
   fits: string;
   desc: string;
   by?: string;
@@ -65,4 +66,17 @@ export interface Category {
   emoji: string;
   label: string;
   activityIds: string[];
+}
+
+export interface ScheduleSlot {
+  activityId: string | null;
+}
+
+export interface ScheduleDay {
+  key: string;
+  dateLabel: string;
+  fixedLabel?: string;
+  fixedEmoji?: string;
+  main: ScheduleSlot | null;
+  evening: ScheduleSlot | null;
 }

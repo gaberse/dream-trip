@@ -5,19 +5,19 @@ export const CATEGORIES: Category[] = [
     id: "beach",
     emoji: "🏖️",
     label: "Beach & Nature",
-    activityIds: ["mondrago", "calahop", "estrenc", "llombards", "pontas"],
+    activityIds: ["mondrago", "llombards", "estrenc", "pontas"],
   },
   {
     id: "explore",
     emoji: "⛰️",
     label: "Adventure & Explore",
-    activityIds: ["tramuntana", "sacalobra", "market"],
+    activityIds: ["tramuntana", "kayak", "drach", "palma"],
   },
   {
     id: "food",
     emoji: "🍽️",
     label: "Food & Drinks",
-    activityIds: ["sollerfood", "dinner"],
+    activityIds: ["dinner", "market"],
   },
   {
     id: "party",
